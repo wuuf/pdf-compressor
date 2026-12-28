@@ -1,10 +1,5 @@
-# Entwurf des Build-Rezepts für F-Droid.
-# Gehört nicht in dieses Repo, sondern als metadata/net.grafm.pdfcompressor.yml
-# in einen Merge Request bei https://gitlab.com/fdroid/fdroiddata.
-# Beschreibung, Icon und Screenshots liest F-Droid aus fastlane/metadata/android.
-
 Categories:
-  - Office
+  - Graphics
 License: Apache-2.0
 AuthorName: Michael Graf
 AuthorWebSite: https://grafm.net/pdf/
@@ -12,13 +7,11 @@ WebSite: https://grafm.net/pdf/
 SourceCode: https://github.com/wuuf/pdf-compressor
 IssueTracker: https://github.com/wuuf/pdf-compressor/issues
 
-AutoName: PDF Compressor
+AutoName: PDF-Compressor
 
 RepoType: git
 Repo: https://github.com/wuuf/pdf-compressor.git
 
-# Flutter vergibt bei --split-per-abi die Versionscodes 1000 * ABI + Build:
-# armeabi-v7a = 1, arm64-v8a = 2, x86_64 = 4.
 Builds:
   - versionName: 1.0.2
     versionCode: 1005
@@ -88,10 +81,10 @@ Builds:
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v\d+\.\d+\.\d+$
-UpdateCheckData: pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
 VercodeOperation:
   - 1000 + %c
   - 2000 + %c
   - 4000 + %c
+UpdateCheckData: pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
 CurrentVersion: 1.0.2
 CurrentVersionCode: 4005
