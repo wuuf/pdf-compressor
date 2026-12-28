@@ -1,0 +1,32 @@
+PDF Compressor shrinks PDF files right on your phone – quickly, easily and completely offline. Your documents never leave your device.
+
+Invoices, contracts, job applications or scanned forms: many websites, authorities and email services only accept attachments up to a certain size. PDF Compressor gets large PDFs down to size in no time.
+
+<b>100% offline and privacy-friendly</b>
+The app has no internet permission and therefore cannot send any data. There is no account, no ads, no tracking and no analytics.
+
+<b>How it works</b>
+<ol>
+<li>Choose a PDF</li>
+<li>Pick a compression level</li>
+<li>Tap “Compress now”</li>
+</ol>
+Save the result wherever you like, or share it straight to another app.
+
+<b>Three compression levels</b>
+<ul>
+<li>Light (150 DPI): high quality, e.g. for printing</li>
+<li>Recommended (110 DPI): good balance of quality and size</li>
+<li>Strong (72 DPI): smallest file, e.g. for email attachments</li>
+</ul>
+
+<b>Handles large scans</b>
+Every page is processed and written on its own, so even scanned PDFs with many pages and hundreds of megabytes can be shrunk.
+
+<b>Never larger than before</b>
+If compressing doesn't help, the app keeps your original unchanged and tells you so.
+
+<b>Good to know</b>
+PDF Compressor turns every page into a compressed image. Text in the compressed PDF can no longer be selected, copied or searched, so the app is best suited for scanned documents. Password-protected PDFs cannot be processed. Your original file always stays unchanged.
+
+Privacy policy: https://grafm.net/pdf/en/privacy.html

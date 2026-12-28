@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -301,6 +298,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Seite {page} konnte nicht verarbeitet werden. Die PDF wurde nicht verkleinert.'**
   String errorRenderPage(int page);
+
+  /// No description provided for @errorPasswordProtected.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese PDF ist passwortgeschützt und kann nicht verkleinert werden.'**
+  String get errorPasswordProtected;
 
   /// No description provided for @errorSave.
   ///

@@ -1,0 +1,4 @@
+• Pages are now rendered with Android’s built-in PDF renderer: smaller app, faster and smaller results
+• Clear message for password-protected PDFs
+• Notice on the start screen: pages become images
+• Link to the source code in the info box

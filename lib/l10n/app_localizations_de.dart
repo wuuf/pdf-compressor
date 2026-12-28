@@ -126,6 +126,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get errorPasswordProtected =>
+      'Diese PDF ist passwortgeschützt und kann nicht verkleinert werden.';
+
+  @override
   String errorSave(String error) {
     return 'Fehler beim Speichern: $error';
   }

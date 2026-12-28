@@ -1,17 +1,14 @@
 import 'dart:io';
-import 'dart:isolate';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:pdfrx/pdfrx.dart' as pdfrx;
-import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'jpeg_pdf_writer.dart';
+import 'native_pdf_renderer.dart';
 import 'l10n/app_localizations.dart';
 
 /// Obergrenze für die längste Seite eines gerenderten Seitenbilds in Pixeln.
@@ -22,6 +19,7 @@ const int _maxRenderPixels = 3000;
 /// - saveFile: kopiert eine Datei per Datenstrom in den vom Nutzer gewählten
 ///   Speicherort, ohne sie ganz in den Speicher zu laden.
 /// - openUrl: öffnet einen Link im Browser (ohne zusätzliches Paket).
+/// - openPdf/renderPage/closePdf: rendert Seiten mit Androids PdfRenderer.
 const MethodChannel _platformChannel = MethodChannel(
   'net.grafm.pdfcompressor/platform',
 );
@@ -35,34 +33,8 @@ class _PageRenderException implements Exception {
   final int page;
 }
 
-/// Kodiert BGRA-Rohpixel als JPEG. Läuft in einem Hintergrund-Isolate,
-/// damit die Oberfläche flüssig bleibt.
-Uint8List _encodeBgraToJpg(Uint8List bgra, int width, int height, int quality) {
-  final image = img.Image.fromBytes(
-    width: width,
-    height: height,
-    bytes: bgra.buffer,
-    bytesOffset: bgra.offsetInBytes,
-    numChannels: 4,
-    order: img.ChannelOrder.bgra,
-  );
-  return img.encodeJpg(image, quality: quality);
-}
-
-/// Startet [_encodeBgraToJpg] in einem eigenen Isolate. Muss top-level sein,
-/// damit die Closure keinen Widget-Zustand mitschleppt (der ist nicht sendbar).
-Future<Uint8List> _encodeJpgInBackground(
-  Uint8List bgra,
-  int width,
-  int height,
-  int quality,
-) {
-  return Isolate.run(() => _encodeBgraToJpg(bgra, width, height, quality));
-}
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await pdfrx.pdfrxFlutterInitialize();
   runApp(const PdfCompressorApp());
 }
 
@@ -320,14 +292,17 @@ class _LandingPageState extends State<LandingPage> {
       _keptOriginal = false;
     });
 
-    pdfrx.PdfDocument? inputDoc;
+    NativePdfRenderer? inputDoc;
     JpegPdfWriter? writer;
     String? partPath;
     try {
       // PDF direkt von der Datei öffnen, statt sie komplett in den Speicher
       // zu laden. Große PDFs (z. B. Scans) haben sonst den Speicher gesprengt
       // und die App wurde von Android beendet.
-      inputDoc = await pdfrx.PdfDocument.openFile(_selectedFile!.path!);
+      inputDoc = await NativePdfRenderer.open(
+        _platformChannel,
+        _selectedFile!.path!,
+      );
 
       late final double dpi;
       late final int jpegQuality;
@@ -352,50 +327,32 @@ class _LandingPageState extends State<LandingPage> {
       partPath = '$outputPath.part';
       writer = await JpegPdfWriter.open(partPath);
 
-      for (final pdfrx.PdfPage page in inputDoc.pages) {
+      for (int index = 0; index < inputDoc.pageCount; index++) {
         if (!mounted) return;
         setState(() {
           _processedPages++;
         });
 
-        // Seitengröße in Punkten (1/72 Zoll) -> Pixel bei gewählter DPI,
-        // begrenzt auf _maxRenderPixels für die längere Seite.
-        double scale = dpi / 72.0;
-        final double longest = math.max(page.width, page.height) * scale;
-        if (longest > _maxRenderPixels) {
-          scale *= _maxRenderPixels / longest;
-        }
-        final int pxWidth = math.max(1, (page.width * scale).round());
-        final int pxHeight = math.max(1, (page.height * scale).round());
-
-        final pdfrx.PdfImage? rendered = await page.render(
-          fullWidth: pxWidth.toDouble(),
-          fullHeight: pxHeight.toDouble(),
-          backgroundColor: 0xFFFFFFFF,
-        );
-        // Lieber abbrechen als eine PDF mit fehlenden Seiten ausgeben
-        if (rendered == null) throw _PageRenderException(page.pageNumber);
-
-        final int w = rendered.width;
-        final int h = rendered.height;
-        final Uint8List jpgBytes;
+        // Rendern und JPEG-Kodierung laufen nativ auf einem Hintergrund-Thread.
+        // Lieber abbrechen als eine PDF mit fehlenden Seiten ausgeben.
+        final RenderedPage page;
         try {
-          jpgBytes = await _encodeJpgInBackground(
-            rendered.pixels,
-            w,
-            h,
-            jpegQuality,
+          page = await inputDoc.renderPage(
+            index,
+            dpi: dpi,
+            maxPixels: _maxRenderPixels,
+            quality: jpegQuality,
           );
-        } finally {
-          rendered.dispose();
+        } on PlatformException {
+          throw _PageRenderException(index + 1);
         }
 
         await writer.addPage(
-          jpgBytes,
-          pixelWidth: w,
-          pixelHeight: h,
-          pageWidth: page.width,
-          pageHeight: page.height,
+          page.jpeg,
+          pixelWidth: page.pixelWidth,
+          pixelHeight: page.pixelHeight,
+          pageWidth: page.pageWidth,
+          pageHeight: page.pageHeight,
         );
       }
 
@@ -432,9 +389,14 @@ class _LandingPageState extends State<LandingPage> {
       setState(() {
         _isCompressing = false;
       });
-      final String message = e is _PageRenderException
-          ? _l.errorRenderPage(e.page)
-          : _l.errorCompress('$e');
+      final String message = switch (e) {
+        _PageRenderException(:final page) => _l.errorRenderPage(page),
+        PdfPasswordException() => _l.errorPasswordProtected,
+        PlatformException(:final message) => _l.errorCompress(
+          message ?? e.code,
+        ),
+        _ => _l.errorCompress('$e'),
+      };
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message), backgroundColor: Colors.red),
       );
@@ -446,7 +408,9 @@ class _LandingPageState extends State<LandingPage> {
           await File(partPath).delete();
         } catch (_) {}
       }
-      await inputDoc?.dispose();
+      try {
+        await inputDoc?.close();
+      } catch (_) {}
     }
   }
 

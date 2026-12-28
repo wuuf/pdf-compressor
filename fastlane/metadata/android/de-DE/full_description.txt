@@ -1,0 +1,32 @@
+PDF-Compressor verkleinert PDF-Dateien direkt auf deinem Smartphone – schnell, einfach und komplett offline. Deine Dokumente verlassen dabei nie dein Gerät.
+
+Ob Rechnung, Vertrag, Bewerbung oder eingescanntes Formular: Viele Webseiten, Behörden und E-Mail-Programme akzeptieren nur Anhänge bis zu einer bestimmten Größe. Mit PDF-Compressor bringst du große PDFs schnell auf die passende Größe.
+
+<b>100 % offline und datenschutzfreundlich</b>
+Die App hat keine Internetberechtigung und kann deshalb keine Daten senden. Es gibt kein Konto, keine Werbung, kein Tracking und keine Analyse.
+
+<b>So einfach geht's</b>
+<ol>
+<li>PDF auswählen</li>
+<li>Kompressionsstärke wählen</li>
+<li>Auf „Jetzt verkleinern“ tippen</li>
+</ol>
+Das Ergebnis speicherst du, wo du möchtest, oder teilst es direkt mit einer anderen App.
+
+<b>Drei Kompressionsstufen</b>
+<ul>
+<li>Leicht (150 DPI): hohe Qualität, z. B. zum Ausdrucken</li>
+<li>Empfohlen (110 DPI): gute Balance aus Qualität und Dateigröße</li>
+<li>Stark (72 DPI): kleinste Datei, z. B. für E-Mail-Anhänge</li>
+</ul>
+
+<b>Auch für große Scans</b>
+Jede Seite wird einzeln verarbeitet und sofort geschrieben. So lassen sich auch eingescannte PDFs mit vielen Seiten und Hunderten Megabyte verkleinern.
+
+<b>Nie größer als vorher</b>
+Bringt das Verkleinern nichts, behält die App dein Original unverändert bei und sagt dir das.
+
+<b>Gut zu wissen</b>
+PDF-Compressor wandelt jede Seite in ein komprimiertes Bild um. Text lässt sich in der verkleinerten PDF danach nicht mehr markieren, kopieren oder durchsuchen. Die App eignet sich deshalb vor allem für Scans. Passwortgeschützte PDFs können nicht verarbeitet werden. Dein Original bleibt immer unverändert erhalten.
+
+Datenschutzerklärung: https://grafm.net/pdf/datenschutz.html

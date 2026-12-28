@@ -50,11 +50,17 @@ android {
 
     buildTypes {
         release {
-            // Mit key.properties: Upload-Schlüssel. Ohne: Debug-Schlüssel,
-            // damit `flutter run --release` lokal weiter funktioniert.
+            // Mit key.properties: Upload-Schlüssel für Google Play. Ohne
+            // (z. B. beim F-Droid-Build): unsigniert, F-Droid signiert selbst.
             signingConfig = signingConfigs.findByName("release")
-                ?: signingConfigs.getByName("debug")
         }
+    }
+
+    // Keinen verschlüsselten Google-Block mit Abhängigkeitsinfos in die APK
+    // einbetten (F-Droid lehnt ihn ab). Im App Bundle für Google Play bleibt er.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = true
     }
 }
 

@@ -1,0 +1,4 @@
+• Seiten werden jetzt mit dem in Android eingebauten PDF-Renderer verarbeitet: kleinere App, schneller und kleinere Ergebnisse
+• Klare Meldung bei passwortgeschützten PDFs
+• Hinweis auf dem Startbildschirm: Seiten werden zu Bildern
+• Link zum Quellcode in der Info-Box

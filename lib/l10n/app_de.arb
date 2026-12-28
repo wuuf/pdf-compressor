@@ -57,6 +57,7 @@
   "@errorRenderPage": {
     "placeholders": { "page": { "type": "int" } }
   },
+  "errorPasswordProtected": "Diese PDF ist passwortgeschützt und kann nicht verkleinert werden.",
   "errorSave": "Fehler beim Speichern: {error}",
   "@errorSave": {
     "placeholders": { "error": { "type": "String" } }

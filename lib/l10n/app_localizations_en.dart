@@ -126,6 +126,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get errorPasswordProtected =>
+      'This PDF is password-protected and cannot be compressed.';
+
+  @override
   String errorSave(String error) {
     return 'Error while saving: $error';
   }

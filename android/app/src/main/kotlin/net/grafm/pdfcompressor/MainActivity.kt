@@ -8,19 +8,32 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.io.IOException
+import java.util.concurrent.Executors
 import kotlin.concurrent.thread
 
 class MainActivity : FlutterActivity() {
     private var pendingResult: MethodChannel.Result? = null
     private var pendingPath: String? = null
 
+    // PDF-Rendering läuft nacheinander auf einem eigenen Hintergrund-Thread,
+    // PdfRenderer ist nicht thread-sicher. Es ist höchstens ein Dokument offen.
+    private val pdfExecutor = Executors.newSingleThreadExecutor()
+    private var pdf: PdfPageRenderer? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
             .setMethodCallHandler { call, result ->
-                if (call.method == "openUrl") {
-                    openUrl(call.argument<String>("url"), result)
-                    return@setMethodCallHandler
+                when (call.method) {
+                    "openUrl" -> {
+                        openUrl(call.argument<String>("url"), result)
+                        return@setMethodCallHandler
+                    }
+                    "openPdf", "renderPage", "closePdf" -> {
+                        handlePdfCall(call.method, call.arguments as? Map<*, *>, result)
+                        return@setMethodCallHandler
+                    }
                 }
                 if (call.method != "saveFile") {
                     result.notImplemented()
@@ -87,6 +100,60 @@ class MainActivity : FlutterActivity() {
         } catch (e: ActivityNotFoundException) {
             result.success(false)
         }
+    }
+
+    private fun handlePdfCall(method: String, args: Map<*, *>?, result: MethodChannel.Result) {
+        pdfExecutor.execute {
+            try {
+                val value: Any? = when (method) {
+                    "openPdf" -> {
+                        pdf?.close()
+                        pdf = null
+                        val renderer = PdfPageRenderer(args?.get("path") as String)
+                        pdf = renderer
+                        renderer.pageCount
+                    }
+                    "renderPage" -> {
+                        val renderer = pdf ?: throw IllegalStateException("No PDF open")
+                        val page = renderer.render(
+                            index = (args?.get("index") as Number).toInt(),
+                            dpi = (args["dpi"] as Number).toDouble(),
+                            maxPixels = (args["maxPixels"] as Number).toInt(),
+                            quality = (args["quality"] as Number).toInt(),
+                        )
+                        mapOf(
+                            "jpeg" to page.jpeg,
+                            "pixelWidth" to page.pixelWidth,
+                            "pixelHeight" to page.pixelHeight,
+                            "pageWidth" to page.pageWidth,
+                            "pageHeight" to page.pageHeight,
+                        )
+                    }
+                    else -> {
+                        pdf?.close()
+                        pdf = null
+                        null
+                    }
+                }
+                runOnUiThread { result.success(value) }
+            } catch (e: SecurityException) {
+                runOnUiThread { result.error("password", e.message, null) }
+            } catch (e: IOException) {
+                runOnUiThread { result.error("invalid", e.message, null) }
+            } catch (e: Throwable) {
+                // Auch OutOfMemoryError: lieber eine Meldung als ein Absturz
+                runOnUiThread { result.error("render", e.toString(), null) }
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        pdfExecutor.execute {
+            pdf?.close()
+            pdf = null
+        }
+        pdfExecutor.shutdown()
+        super.onDestroy()
     }
 
     private companion object {
